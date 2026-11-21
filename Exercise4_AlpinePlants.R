@@ -65,6 +65,7 @@ summary(m1)
 # final model: mean T winter + mean T summer + max T summer + min T summer
 
 #### ANCOVA ####
+rm(list=ls())
 blossoms <- read.csv("blossoms.csv")
 
 # Omit NAs
@@ -109,5 +110,16 @@ summ_table <- summarize(pops, ASDm = mean(ASD),
 
 summ_table
 
-m2 <- lm(UBW ~ LBW, data = blossoms)
-hist(residuals(m2))
+plot(pops$UBW, pops$LBW) # positively correlated
+plot(pops$ASD, pops$GSD) # no correlation 
+plot(pops$GA, pops$GAD) # weak positive correlation
+plot(pops$GA, pops$GSD) # weak positive correlation 
+plot(pops$UBW, pops$ASD)
+
+m <- lm(ASD ~ UBW * UBL + LBL * LBW, data = pops)
+summary(m)
+anova(m)
+
+
+m2 <- lm(ASD ~ GAD + GSD + GW * GA, data = pops)
+summary(m2)
