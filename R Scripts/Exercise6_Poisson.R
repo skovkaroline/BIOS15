@@ -113,27 +113,6 @@ exp(-1.091) - 1
 # decreases by 66%
 
 #### Plot data ####
-# plotMAP <- ggplot(bees, aes(MAP, Eulaema_nigrita)) + 
-#   geom_point(col = "grey", alpha = 0.5) +
-#   theme_classic() + 
-#   labs(x = "Mean annual precipitation (mm)",
-#        y = "Eulaema nigrita abundance") 
-# 
-# plotPseason <- ggplot(bees, aes(Pseason, Eulaema_nigrita)) + 
-#   geom_point(col = "grey", alpha = 0.5) +
-#   theme_classic() + 
-#   labs(x = "Precipitation seasonality",
-#        y = "Eulaema nigrita abundance") 
-# 
-# plotForest <- ggplot(bees, aes(forest., Eulaema_nigrita)) + 
-#   geom_point(col = "grey", alpha = 0.5) +
-#   theme_classic() + 
-#   labs(x = "Forest cover",
-#        y = "Eulaema nigrita abundance") 
-# 
-# library(gridExtra)
-# grid.arrange(plotMAP, plotPseason, plotForest)
-
 par(mfrow = c(1,3))
 
 ## MAP ##
@@ -178,6 +157,3 @@ polygon(c(forestpred, rev(forestpred)),
 #### Compute pseudo r-squared ####
 r.squaredGLMM(m1)
 1 - (m1$deviance / m1$null.deviance)
-
-#### TO DO ####
-# make a table of AIC values 
