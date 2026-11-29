@@ -5,8 +5,8 @@ names(bees)
 library(MASS)
 library(dplyr)
 library(ggplot2)
-#### Summary statistics ####
 
+#### Summary statistics ####
 summary(bees)
 
 bees$SA <- as.factor(bees$SA)
@@ -95,6 +95,23 @@ AICTab
 
 # highest rank model = m1 = MAP + Pseason + forest.
 
+#### Model summary ####
+summary(m1)
+
+coefs <- coef(m1)
+
+## MAP 
+exp(-0.00127) - 1
+# decreases by 0.13%
+
+## Pseason
+exp(0.0199) - 1
+# increases by 2%
+
+## forest.
+exp(-1.091) - 1
+# decreases by 66%
+
 #### Plot data ####
 # plotMAP <- ggplot(bees, aes(MAP, Eulaema_nigrita)) + 
 #   geom_point(col = "grey", alpha = 0.5) +
@@ -119,27 +136,48 @@ AICTab
 
 par(mfrow = c(1,3))
 
+## MAP ##
 plot(bees$MAP, bees$Eulaema_nigrita, 
      xlab = "Mean Annual Precipitation (mm)",
-     ylab = "Eulaema nigrita abundance", 
-     col = "grey")
-plot(bees$Pseason, bees$Eulaema_nigrita, 
-     xlab = "Precipitation seasonality",
-     ylab = "Eulaema nigrita abundance", 
-     col = "grey")
-plot(bees$forest., bees$Eulaema_nigrita,
-     xlab = "Forest cover",
      ylab = "Eulaema nigrita abundance",
      col = "grey")
+MAPpred <- seq(min(bees$MAP), max(bees$MAP), 0.01)
+y_hat <- predict(m1, newdata = data.frame(MAP = MAPpred, Pseason = mean(bees$Pseason), forest. = mean(bees$forest.)), type = "response", se.fit=T)
+lines(MAPpred, y_hat$fit)
+polygon(c(MAPpred, rev(MAPpred)),
+        c(y_hat$fit+1.96*y_hat$se.fit,
+        rev(y_hat$fit-1.96*y_hat$se.fit)),
+        col = rgb(0,1,0,0.5), border = FALSE)
 
-#### Model summary ####
-summary(m1)
+## Pseason ##
+plot(bees$Pseason, bees$Eulaema_nigrita, 
+     xlab = "Precipitation seasonality (%)",
+     ylab = "Eulaema nigrita abundance", 
+     col = "grey")
+Pseasonpred <- seq(min(bees$Pseason), max(bees$Pseason), 0.01)
+y_hat2 <- predict(m1, newdata = data.frame(MAP = mean(bees$MAP), Pseason = Pseasonpred, forest. = mean(bees$forest.)), type = "response", se.fit=T)
+lines(Pseasonpred, y_hat2$fit)
+polygon(c(Pseasonpred, rev(Pseasonpred)),
+        c(y_hat2$fit+1.96*y_hat2$se.fit,
+          rev(y_hat2$fit-1.96*y_hat2$se.fit)),
+        col = rgb(0,1,0,0.5), border = FALSE)
 
-coefs <- coef(m1)
+## Forest ##
+plot(bees$forest., bees$Eulaema_nigrita,
+     xlab = "Proportion of forest cover",
+     ylab = "Eulaema nigrita abundance",
+     col = "grey")
+forestpred <- seq(min(bees$forest.), max(bees$forest.), 0.01)
+y_hat3 <- predict(m1, newdata = data.frame(MAP = mean(bees$MAP), Pseason = mean(bees$Pseason), forest. = forestpred), type = "response", se.fit=T)
+lines(forestpred, y_hat3$fit)
+polygon(c(forestpred, rev(forestpred)),
+        c(y_hat3$fit+1.96*y_hat3$se.fit,
+          rev(y_hat3$fit-1.96*y_hat3$se.fit)),
+        col = rgb(0,1,0,0.5), border = FALSE)
 
-# MAP: -0.00127 --> a one unit increase in mean annual precipitation decreases abundance by 0.13%.
-# Pseason: 0.0199 --> 
+#### Compute pseudo r-squared ####
+r.squaredGLMM(m1)
+1 - (m1$deviance / m1$null.deviance)
 
-
-
-
+#### TO DO ####
+# make a table of AIC values 
