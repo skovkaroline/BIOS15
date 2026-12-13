@@ -35,6 +35,7 @@ plot(dat$height, dat$fitness)
 plot(dat$tscent, dat$fitness)
 
 par(mfrow = c(1,1))
+
 #### Model Selection ####
 ## Fit a few different models 
 m1 <- lm(fitness ~ flwsize + InflorLen + flowers + height + tscent, data = dat)
@@ -58,7 +59,7 @@ hist(resid(m6))
 m7 <- lm(fitness ~ InflorLen + flowers, data = dat)
 hist(resid(m7))
 
-# This was added after first AIC ranking (m4 was the highest) to see if there was support for interaction model
+# This model was added after first AIC ranking (m4 was the highest) to see if there was support for interaction model
 m8 <- lm(fitness ~ flowers * tscent, data = dat)
 
 ## AIC ranking for three models 
@@ -84,16 +85,14 @@ summary(m8c)
 ggplot(data = dat, aes(log(flowers), log(fitness))) + 
   geom_point(colour = "grey50", alpha = 0.7) + 
   theme_classic() + 
-  labs(x = "Number of flowers",
-       y = "Fitness")
+  labs(x = "Log (Number of flowers)",
+       y = "Log (Fitness)") + 
+  geom_smooth(method = "lm") 
 
 ggplot(data = dat, aes(log(tscent), log(fitness))) + 
   geom_point(colour = "grey50", alpha = 0.7) + 
   theme_classic() + 
-  labs(x = "Total floral scent (ng/L/h)",
-       y = "Fitness")
-
-
-
-
+  labs(x = "Log (Total floral scent (ng/L/h))",
+       y = "Log (Fitness)") + 
+  geom_smooth(method = "lm") 
 
